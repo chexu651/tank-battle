@@ -602,6 +602,9 @@
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // 空地图保护：菜单状态下 grid 尚未初始化，直接返回（仅渲染黑色画布与覆盖层）
+    if (!grid || grid.length === 0) return;
+
     // 地砖
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
