@@ -37,6 +37,7 @@
   canvas {
     display: block;
     image-rendering: pixelated;
+    outline: none;
     background: #000;
     border: 3px solid #2a2a2a;
     border-radius: 6px;
@@ -95,7 +96,7 @@
 <body>
   <h1>坦克大战</h1>
   <div class="wrap">
-    <canvas id="game" width="520" height="520"></canvas>
+    <canvas id="game" width="520" height="520" tabindex="0"></canvas>
     <button class="mute" id="muteBtn">🔊 声音</button>
     <div class="overlay" id="overlay">
       <h2 id="ovTitle">坦克大战</h2>
@@ -151,7 +152,7 @@
       ".#.#.#.#.#.#.",
       ".#...#...#...",
       ".#.#.#.#.#.#.",
-      "....#BB#....."
+      ".....#B#....."
     ],
     // 第 2 关
     [
@@ -167,7 +168,7 @@
       ".#...#.#.#...",
       ".#####.#####.",
       ".#.........#.",
-      "....#BB#....."
+      ".....#B#....."
     ],
     // 第 3 关
     [
@@ -183,7 +184,7 @@
       "##.#.....S.##",
       ".....#.#.....",
       ".T.T.#.#.T.T.",
-      "....#BB#....."
+      ".....#B#....."
     ]
   ];
 
@@ -266,6 +267,11 @@
   });
   window.addEventListener('keyup', e => {
     keys[e.key.toLowerCase()] = false;
+  });
+  // 窗口失焦时清空按键，避免长按中切走导致“卡键”
+  window.addEventListener('blur', () => {
+    for (const k in keys) keys[k] = false;
+    for (const k in pressed) pressed[k] = false;
   });
 
   // ---------- 工具 ----------
@@ -592,6 +598,9 @@
     if (frame < invincibleUntil && !player.alive) invincibleUntil = frame; // 无意义保护
 
     updateHud();
+
+    // 清空“按下瞬间”标记，避免残留导致持续开火
+    for (const k in pressed) pressed[k] = false;
   }
 
   // ---------- 渲染 ----------
@@ -819,6 +828,10 @@
     score = 0; lives = 3; powerLevel = 1;
     state = 'playing';
     frame = 0;
+    // 清空残留按键，并把键盘焦点交给画布，确保移动/射击正常响应
+    for (const k in keys) keys[k] = false;
+    for (const k in pressed) pressed[k] = false;
+    canvas.focus();
     loadLevel(0);
     hideOverlay();
   }
